@@ -183872,9 +183872,9 @@
   ],
   "special": 8,
   "snowball": {
-   "code": null,
-   "name_en": null,
-   "name_zh": null
+   "code": "STE",
+   "name_en": "Halloween Snowball",
+   "name_zh": "萬聖節金多寶"
   },
   "unit_bet": 10,
   "total_investment": 187748219,
@@ -184308,9 +184308,9 @@
   ],
   "special": 36,
   "snowball": {
-   "code": null,
-   "name_en": null,
-   "name_zh": null
+   "code": "TUS",
+   "name_en": "Lucky Tuesday Snowball",
+   "name_zh": "幸運二金多寶"
   },
   "unit_bet": 10,
   "total_investment": 174585844,
