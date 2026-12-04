@@ -3,22 +3,17 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-import requests
+from hkjc_client import HKT, HkjcClientError, fetch_draws
 
 
 ROOT = Path(__file__).resolve().parents[1]
-QUERY_PATH = ROOT / "reference" / "marksix_query.graphql"
-URL = "https://info.cld.hkjc.com/graphql/base/"
-EXPECTED_QUERY_SHA256 = "aec773939e5736ed92a648cbe70ce90823f81d2221760c7b463dbd09ca0b9ace"
-HKT = timezone(timedelta(hours=8), name="HKT")
 PRIZE_TYPES = {
     "頭獎": 1,
     "二獎": 2,
@@ -42,35 +37,6 @@ PRIZE_TYPES = {
     "6th": 6,
     "7th": 7,
 }
-HEADERS = {
-    "Accept": "application/json",
-    "Content-Type": "application/json",
-    "Origin": "https://bet.hkjc.com",
-    "Referer": "https://bet.hkjc.com/",
-    "Accept-Encoding": "gzip, deflate",
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/131.0.0.0 Safari/537.36"
-    ),
-}
-
-
-def load_query() -> tuple[str, str]:
-    try:
-        query = QUERY_PATH.read_bytes().decode("utf-8").strip()
-    except (OSError, UnicodeDecodeError) as error:
-        raise ValueError(f"cannot read {QUERY_PATH}: {error}") from error
-    if not query:
-        raise ValueError(f"{QUERY_PATH} is empty")
-
-    digest = hashlib.sha256(query.encode("utf-8")).hexdigest()
-    print(f"Query SHA-256: {digest}")
-    if digest != EXPECTED_QUERY_SHA256:
-        raise ValueError(
-            "query digest does not match the approved source; refusing HTTP request"
-        )
-    return query, digest
 
 
 def parse_numbers(value: object) -> list[int]:
@@ -280,61 +246,16 @@ def compare_returned_draws(
 
 def main() -> int:
     configure_output()
-    try:
-        query, digest = load_query()
-    except ValueError as error:
-        print(f"HKJC probe stopped: {error}", file=sys.stderr)
-        return 1
-
     now = datetime.now(HKT).date()
     start_date = now - timedelta(days=30)
-    body = {
-        "operationName": "marksixResult",
-        "variables": {
-            "drawType": "All",
-            "startDate": start_date.strftime("%Y%m%d"),
-            "endDate": now.strftime("%Y%m%d"),
-        },
-        "extensions": {
-            "persistedQuery": {
-                "version": 1,
-                "sha256Hash": digest,
-            }
-        },
-        "query": query,
-    }
     try:
-        response = requests.post(
-            URL,
-            headers=HEADERS,
-            json=body,
-            timeout=30,
-            verify=True,
-        )
-    except requests.RequestException as error:
-        print(f"HKJC probe request failed: {error}", file=sys.stderr)
+        draws = fetch_draws(start_date, now)
+    except HkjcClientError as error:
+        print(f"HKJC probe failed: {error}", file=sys.stderr)
         return 1
 
-    print(f"HTTP status: {response.status_code}")
-    print(response.text, end="" if response.text.endswith("\n") else "\n")
-    try:
-        payload = response.json()
-    except requests.exceptions.JSONDecodeError:
-        print("HKJC response was not valid JSON.", file=sys.stderr)
-        return 1
-    if response.status_code < 200 or response.status_code >= 300:
-        return 1
-    if isinstance(payload, dict) and payload.get("errors"):
-        print("GraphQL errors:", file=sys.stderr)
-        for error in payload["errors"]:
-            print(display(error), file=sys.stderr)
-        return 1
-
-    data = payload.get("data") if isinstance(payload, dict) else None
-    draws = data.get("lotteryDraws") if isinstance(data, dict) else None
-    if not isinstance(draws, list):
-        print("HKJC response did not contain a lotteryDraws array.", file=sys.stderr)
-        return 1
+    print(f"Fetched {len(draws)} draws from {start_date} through {now} HKT")
+    print(json.dumps(draws, ensure_ascii=False, indent=2))
 
     try:
         local_draws = json.loads(

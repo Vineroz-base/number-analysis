@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from datetime import date, datetime, timezone
@@ -132,6 +133,84 @@ def normalize_draw(draw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def validate_normalized_draws(draws: list[dict[str, Any]]) -> None:
+    seen_draws: set[str] = set()
+    for draw in draws:
+        if not isinstance(draw, dict):
+            raise ValueError("draws array contains a non-object item")
+        draw_no = draw.get("draw_no")
+        if not isinstance(draw_no, str) or not draw_no:
+            raise ValueError("draw is missing a valid draw_no")
+        if draw_no in seen_draws:
+            raise ValueError(f"duplicate draw_no: {draw_no}")
+        seen_draws.add(draw_no)
+
+        try:
+            date.fromisoformat(draw["date"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"{draw_no}: date must be an ISO YYYY-MM-DD date") from error
+
+        numbers = draw.get("numbers")
+        if not isinstance(numbers, list) or len(numbers) != 6:
+            raise ValueError(f"{draw_no}: expected exactly six main numbers")
+        numbers = [
+            require_integer(number, f"{draw_no}: main number") for number in numbers
+        ]
+        if len(set(numbers)) != 6:
+            raise ValueError(f"{draw_no}: main numbers must be unique")
+        if numbers != sorted(numbers):
+            raise ValueError(f"{draw_no}: main numbers must be sorted")
+        if any(number < 1 or number > 49 for number in numbers):
+            raise ValueError(f"{draw_no}: main numbers must be in the range 1..49")
+
+        special = require_integer(draw.get("special"), f"{draw_no}: special number")
+        if special < 1 or special > 49:
+            raise ValueError(f"{draw_no}: special number must be in the range 1..49")
+        if special in numbers:
+            raise ValueError(
+                f"{draw_no}: special number must not be one of the main numbers"
+            )
+
+        snowball = draw.get("snowball")
+        if snowball is not None:
+            if not isinstance(snowball, dict):
+                raise ValueError(f"{draw_no}: snowball must be null or an object")
+            for field in ("code", "name_en", "name_zh"):
+                if field not in snowball or (
+                    snowball[field] is not None
+                    and not isinstance(snowball[field], str)
+                ):
+                    raise ValueError(
+                        f"{draw_no}: snowball.{field} must be a string or null"
+                    )
+
+        for field in ("unit_bet", "total_investment", "jackpot"):
+            require_integer(draw.get(field), f"{draw_no}: {field}")
+
+        prizes = draw.get("prizes")
+        if not isinstance(prizes, list) or len(prizes) != len(PRIZE_TIERS):
+            raise ValueError(f"{draw_no}: expected all seven prize tiers")
+        tiers: set[int] = set()
+        for prize in prizes:
+            if not isinstance(prize, dict):
+                raise ValueError(f"{draw_no}: each prize tier must be an object")
+            tier = require_integer(prize.get("tier"), f"{draw_no}: prize tier")
+            if tier < 1 or tier > len(PRIZE_TIERS) or tier in tiers:
+                raise ValueError(f"{draw_no}: invalid or duplicate prize tier {tier}")
+            tiers.add(tier)
+            require_integer(prize.get("dividend"), f"{draw_no}: tier {tier} dividend")
+            winning_unit_raw = prize.get("winning_unit_raw")
+            if (
+                isinstance(winning_unit_raw, bool)
+                or not isinstance(winning_unit_raw, (int, float))
+            ):
+                raise ValueError(f"{draw_no}: tier {tier} winners must be numeric")
+            if isinstance(winning_unit_raw, float) and not math.isfinite(winning_unit_raw):
+                raise ValueError(f"{draw_no}: tier {tier} winners must be finite")
+        if tiers != set(range(1, len(PRIZE_TIERS) + 1)):
+            raise ValueError(f"{draw_no}: missing one or more prize tiers")
+
+
 def main() -> int:
     try:
         payload = extract_draws_data(SOURCE.read_text(encoding="utf-8"))
@@ -156,6 +235,7 @@ def main() -> int:
         if not eligible:
             raise ValueError("no draws dated 2002-07-04 or later were found")
         eligible.sort(key=lambda draw: (draw["date"], draw["draw_no"]))
+        validate_normalized_draws(eligible)
 
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         (DATA_DIR / "draws.json").write_text(

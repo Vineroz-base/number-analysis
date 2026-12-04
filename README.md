@@ -48,10 +48,11 @@ Use Python 3.12. The generation and validation scripts use only the standard
 library; the diagnostic probe requires `requests`.
 
 ```powershell
+python -m pip install -r requirements.txt
 python scripts/seed.py
 python scripts/validate.py
-python -m pip install -r requirements.txt
 python scripts/probe_hkjc.py
+python scripts/update.py
 ```
 
 The validator compares overlapping draw numbers, special numbers, dates,
@@ -61,13 +62,34 @@ the `winning_unit_raw / pNu` ratio summary grouped by unit bet, and writes
 mismatches plus draws present in only one source to
 [`reports/validation.csv`](reports/validation.csv).
 
-The probe requires `reference/marksix_query.graphql`, which is not generated
-or modified by the scripts. It reads the file as UTF-8 without newline
-translation, strips only its outer whitespace, and prints its SHA-256. It
-sends no request unless that digest is
+The shared client requires `reference/marksix_query.graphql`, which is not
+generated or modified by the scripts. It reads the file as UTF-8 without
+newline translation, strips only its outer whitespace, and verifies its
+SHA-256 before sending any request:
 `aec773939e5736ed92a648cbe70ce90823f81d2221760c7b463dbd09ca0b9ace`.
-When the digest matches, it submits the persisted-query request for the
-previous 30 days through today in Hong Kong time, prints the HTTP status and
-raw response, and compares returned draws with `data/draws.json`. The
+The diagnostic probe fetches the previous 30 days through today in Hong Kong
+time, prints returned draws, and compares them with `data/draws.json`. The
 `.gitattributes` rule disables Git text conversion for GraphQL files so query
 bytes stay intact. The query source is read-only.
+
+## Automatic updates
+
+`scripts/update.py` fetches the inclusive 45-day range ending on today's Hong
+Kong date. It accepts only draws with the observed final status `Result` and
+all seven prize tiers, then upserts by draw number without deleting historical
+draws. Pending or incomplete draws are logged and skipped. Draw and metadata
+files are rewritten only when their serialized contents change; an unchanged
+run exits successfully.
+
+The `Update Mark Six draws` workflow runs daily at **15:00 UTC** and **16:30
+UTC** (23:00 HKT and 00:30 HKT the following day) and can also be started with
+`workflow_dispatch` from the repository's Actions tab. It commits changes
+only under `data/`, using `data: update draws <last_draw>`.
+
+To run an update manually, install `requirements.txt` and run
+`python scripts/update.py`. Client failures (query hash mismatch, network
+errors after up to three attempts with backoff, non-200 HTTP response, or
+GraphQL errors) and invalid draw data fail the command and workflow. The action
+logs the error; fix the underlying query/API/data issue and rerun it manually
+if appropriate. Pending draws are not failures because they are skipped until
+the result and all prize dividends are available.
