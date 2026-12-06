@@ -35,6 +35,16 @@
       ];
       const logic = window.NumberAnalysisLogic;
       const errors = [];
+      const expectedColors = ["red", "blue", "green"];
+      for (let number = 1; number <= 49; number += 1) {
+        if (logic.ballColor(number) !== expectedColors[(number - 1) % 3]) {
+          errors.push(text.ballColorFailure.replace("{number}", number));
+          break;
+        }
+      }
+      const colorTestCase = document.createElement("li");
+      colorTestCase.textContent = text.ballColorTestCase;
+      caseList.append(colorTestCase);
       cases.forEach(function (ticket, index) {
         const actual = logic.tierFor(ticket, knownDraw);
         const expected = index < 7 ? index + 1 : null;

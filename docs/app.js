@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const BALL_COLOR_SEQUENCE = ["red", "blue", "green"];
+
   const CHOOSE = function (n, k) {
     if (k < 0 || k > n) return 0;
     let result = 1;
@@ -142,6 +144,7 @@
 
   const logic = {
     tierFor: tierFor,
+    ballColor: ballColor,
     probabilities: probabilities,
     analyzeTicket: analyzeTicket
   };
@@ -203,7 +206,15 @@
   }
 
   function ballColor(numberValue) {
-    return (numberValue - 1) % 5;
+    return BALL_COLOR_SEQUENCE[(numberValue - 1) % BALL_COLOR_SEQUENCE.length];
+  }
+
+  function numberAria(numberValue, isSelected) {
+    const colorName = text.ballColorNames[ballColor(numberValue)];
+    return format(
+      isSelected ? text.selectedNumberAria : text.numberAria,
+      { number: numberValue, color: colorName }
+    );
   }
 
   function createPage() {
@@ -229,12 +240,13 @@
     gridNode.setAttribute("role", "group");
     gridNode.setAttribute("aria-label", text.pickerTitle);
     for (let numberValue = 1; numberValue <= 49; numberValue += 1) {
-      const button = el("button", "number-button", String(numberValue));
+      const button = el("button", "number-button");
+      button.append(el("span", "number-label", String(numberValue)));
       button.type = "button";
       button.dataset.number = String(numberValue);
-      button.dataset.color = String(ballColor(numberValue));
+      button.dataset.color = ballColor(numberValue);
       button.setAttribute("aria-pressed", "false");
-      button.setAttribute("aria-label", String(numberValue));
+      button.setAttribute("aria-label", numberAria(numberValue, false));
       gridNode.append(button);
     }
     gridNode.addEventListener("click", handleNumberClick);
@@ -265,14 +277,22 @@
     root.append(resultsNode);
     updateSelection();
 
-    footer.replaceChildren(
+    const footerDetails = el("details", "footer-details");
+    const footerSummary = el("summary", "", text.footerSummary);
+    const disclaimer = el("section", "footer-section");
+    disclaimer.append(
       el("h2", "", text.disclaimerTitle),
-      el("p", "", text.disclaimer),
+      el("p", "", text.disclaimer)
+    );
+    const sources = el("section", "footer-section");
+    sources.append(
       el("h2", "", text.sourcesTitle),
       el("p", "", text.sourceHkjc),
       el("p", "", text.sourceOne),
       el("p", "", text.sourceTwo)
     );
+    footerDetails.append(footerSummary, disclaimer, sources);
+    footer.replaceChildren(footerDetails);
   }
 
   function updateSelection() {
@@ -284,9 +304,7 @@
       button.setAttribute("aria-pressed", String(isSelected));
       button.setAttribute(
         "aria-label",
-        isSelected
-          ? format(text.selectedNumberAria, { number: value })
-          : String(value)
+        numberAria(value, isSelected)
       );
     });
     resultsNode.replaceChildren();
@@ -370,13 +388,13 @@
   }
 
   function renderResults(result) {
-    const section = el("section", "panel");
+    const section = el("section", "results-section");
     section.setAttribute("aria-labelledby", "results-title");
     const heading = el("h2", "", text.resultsTitle);
     heading.id = "results-title";
     section.append(heading);
     section.append(
-      el("p", "number-list", format(text.selectedNumbersLine, { numbers: selected.join(text.listSeparator) })),
+      el("p", "number-list results-numbers", format(text.selectedNumbersLine, { numbers: selected.join(text.listSeparator) })),
       el("p", "muted", format(text.drawCountLine, { count: integerFormat.format(draws.length) }))
     );
 
@@ -387,8 +405,11 @@
           drawNo: result.bestDraw[0],
           date: dateLabel(result.bestDraw[1])
         });
-    const best = el("div", "metric-grid");
-    best.append(metric(text.bestResultLabel, bestValue));
+    const best = el("section", "panel result-card");
+    best.append(
+      el("h3", "", text.bestResultLabel),
+      el("p", "metric-value", bestValue)
+    );
     section.append(best);
 
     const hitRows = result.hits.map(function (hits, index) {
@@ -398,15 +419,16 @@
         number(result.expectedHits[index], 4)
       ];
     });
-    section.append(el("h3", "", text.hitCountTitle));
-    appendTable(section, [text.tierHeader, text.hitsHeader, text.expectedHeader], hitRows, [1, 2]);
+    const hitCard = el("section", "panel result-card");
+    hitCard.append(el("h3", "", text.hitCountTitle));
+    appendTable(hitCard, [text.tierHeader, text.hitsHeader, text.expectedHeader], hitRows, [1, 2]);
+    section.append(hitCard);
 
-    const history = el("details");
-    const historySummary = el("summary", "", format(text.pastFiveSummary, {
+    const history = el("section", "panel result-card");
+    history.append(el("h3", "", text.pastFiveTitle));
+    history.append(el("p", "muted", format(text.pastFiveSummary, {
       count: integerFormat.format(result.fivePlus.length)
-    }));
-    history.append(historySummary);
-    history.insertBefore(el("h3", "", text.pastFiveTitle), historySummary);
+    })));
     if (result.fivePlus.length) {
       const rows = result.fivePlus.map(function (entry) {
         return [
@@ -428,7 +450,7 @@
     }
     section.append(history);
 
-    const exact = el("section");
+    const exact = el("section", "panel result-card");
     exact.append(el("h3", "", text.exactTitle));
     exact.append(el("p", "", result.exactMatches.length
       ? format(text.exactCount, { count: integerFormat.format(result.exactMatches.length) })
@@ -444,9 +466,14 @@
     exact.append(el("p", "muted", text.independentOdds));
     section.append(exact);
 
+    const more = el("details", "panel result-more");
+    more.append(el("summary", "", text.resultAdditionalSummary));
+
     const netClass = result.net > 0 ? "positive" : result.net < 0 ? "negative" : "";
-    const financial = el("div", "metric-grid");
-    financial.append(
+    const financial = el("section", "result-card");
+    financial.append(el("h3", "", text.financialTitle));
+    const financialMetrics = el("div", "metric-grid");
+    financialMetrics.append(
       metric(text.spendLabel, money(result.spent)),
       metric(text.wonLabel, money(result.won)),
       metric(text.netLabel, money(result.net), netClass),
@@ -457,9 +484,10 @@
       metric(text.yearsFirstLabel, result.expectedYearsFirst === null
         ? text.dash : number(result.expectedYearsFirst, 2) + text.yearsSuffix)
     );
-    section.append(financial);
+    financial.append(financialMetrics);
+    more.append(financial);
 
-    const expected = el("section");
+    const expected = el("section", "result-card");
     expected.append(el("h3", "", text.expectedReturnTitle));
     const expectedMetrics = el("div", "metric-grid");
     expectedMetrics.append(
@@ -496,19 +524,20 @@
       expectedRows,
       [1, 2, 3, 4]
     );
-    section.append(expected);
+    more.append(expected);
 
     const repeatStats = result.stats;
     const repeatLine = format(text.repeatsLine, {
       repeatCount: integerFormat.format(repeatStats.exact_repeat_combination_count),
       maxOverlap: repeatStats.closest_pair.shared_main_numbers
     });
-    const repeatSection = el("section");
+    const repeatSection = el("section", "result-card");
     repeatSection.append(
       el("h3", "", text.repeatNoteTitle),
       el("p", "muted", repeatLine)
     );
-    section.append(repeatSection);
+    more.append(repeatSection);
+    section.append(more);
 
     resultsNode.replaceChildren(section);
     heading.tabIndex = -1;
