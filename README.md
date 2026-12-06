@@ -53,6 +53,7 @@ python scripts/seed.py
 python scripts/validate.py
 python scripts/probe_hkjc.py
 python scripts/update.py
+python scripts/build_site_data.py
 ```
 
 The validator compares overlapping draw numbers, special numbers, dates,
@@ -93,3 +94,25 @@ GraphQL errors) and invalid draw data fail the command and workflow. The action
 logs the error; fix the underlying query/API/data issue and rerun it manually
 if appropriate. Pending draws are not failures because they are skipped until
 the result and all prize dividends are available.
+
+## Static analysis page
+
+`python scripts/build_site_data.py` validates the normalized draw data, checks
+that tier 7 has one fixed dividend in both the HK$5 and HK$10 unit-bet eras,
+then writes the compact `docs/data.min.json` browser dataset and
+`reports/repeats.md`. The repeat report includes exact repeated combinations,
+closest draw pairs, overlap counts, and tier 4–7 dividend counts by unit bet.
+
+The static page in `docs/` uses only its bundled CSS, JavaScript, and
+`data.min.json`; it makes no external data requests. To preview it locally,
+run `python -m http.server 8000 --directory docs` and open
+`http://localhost:8000/`. The page presents historical comparison and
+combinatorial statistics only; it does not predict results or provide betting
+advice. Expected-return estimates use HK$10-era average dividends for tiers
+1–3 only across draws with both a nonzero dividend and a nonzero winning unit;
+tiers 4–7 use their verified fixed dividends. The tier matching and expected
+return checks for draw 26/127 are available at `/test.html`.
+
+The scheduled/manual update workflow builds the browser dataset and repeat
+report after updating `data/`, then commits changes under `data/`,
+`docs/data.min.json`, and `reports/` together.
