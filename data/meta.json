@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-06T03:14:38Z",
- "draw_count": 3405,
+ "generated_at": "2026-12-09T01:11:58Z",
+ "draw_count": 3406,
  "first_draw": "02/053",
- "last_draw": "26/128",
+ "last_draw": "26/129",
  "sources": [
   "reference/data.js",
   "HKJC GraphQL persisted query"
