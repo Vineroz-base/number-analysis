@@ -1,7 +1,7 @@
 # Repeated combinations and overlaps
 
-- Draws analyzed: 3,406
-- Draw pairs analyzed: 5,798,715
+- Draws analyzed: 3,407
+- Draw pairs analyzed: 5,802,121
 
 ## Exact repeated six-number combinations
 
@@ -27,11 +27,11 @@ None.
 
 | Shared main numbers | Number of draw pairs |
 | ---: | ---: |
-| 0 | 2,528,402 |
-| 1 | 2,394,360 |
-| 2 | 767,772 |
-| 3 | 102,382 |
-| 4 | 5,684 |
+| 0 | 2,529,855 |
+| 1 | 2,395,793 |
+| 2 | 768,235 |
+| 3 | 102,435 |
+| 4 | 5,688 |
 | 5 | 115 |
 | 6 | 0 |
 
@@ -41,14 +41,14 @@ Tier 1–3 averages include only unit-bet-10 draws with both a nonzero dividend 
 
 | Tier | Probability | Dividend basis (HK$) | Sample draws | Expected contribution (HK$) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 in 13,983,816 | 26,898,709.75 | 751 | 1.923560 |
-| 2 | 1 in 2,330,636 | 1,237,706.83 | 1,892 | 0.531060 |
-| 3 | 1 in 55,491 | 76,918.58 | 2,195 | 1.386137 |
-| 4 | 1 in 22,197 | 9,600.00 | 2,195 | 0.432500 |
-| 5 | 1 in 1,083 | 640.00 | 2,195 | 0.591083 |
-| 6 | 1 in 812 | 320.00 | 2,195 | 0.394056 |
-| 7 | 1 in 61 | 40.00 | 2,195 | 0.656759 |
-| **Total** |  |  |  | **5.915155** |
+| 1 | 1 in 13,983,816 | 26,880,329.79 | 752 | 1.922246 |
+| 2 | 1 in 2,330,636 | 1,238,157.70 | 1,893 | 0.531253 |
+| 3 | 1 in 55,491 | 76,911.61 | 2,196 | 1.386011 |
+| 4 | 1 in 22,197 | 9,600.00 | 2,196 | 0.432500 |
+| 5 | 1 in 1,083 | 640.00 | 2,196 | 0.591083 |
+| 6 | 1 in 812 | 320.00 | 2,196 | 0.394056 |
+| 7 | 1 in 61 | 40.00 | 2,196 | 0.656759 |
+| **Total** |  |  |  | **5.913908** |
 
 ## Dividend unit check
 
@@ -60,9 +60,9 @@ Distinct tier 4–7 dividends and draw counts by unit bet:
 | 5 | 5 | 320 | 1,211 |
 | 5 | 6 | 160 | 1,211 |
 | 5 | 7 | 20 | 1,211 |
-| 10 | 4 | 9,600 | 2,195 |
-| 10 | 5 | 640 | 2,195 |
-| 10 | 6 | 320 | 2,195 |
-| 10 | 7 | 40 | 2,195 |
+| 10 | 4 | 9,600 | 2,196 |
+| 10 | 5 | 640 | 2,196 |
+| 10 | 6 | 320 | 2,196 |
+| 10 | 7 | 40 | 2,196 |
 
 Tier 7 has one fixed dividend per unit-bet era; the build stops with an error if that check fails.
