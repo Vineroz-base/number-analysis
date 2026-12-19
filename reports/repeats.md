@@ -1,7 +1,7 @@
 # Repeated combinations and overlaps
 
-- Draws analyzed: 3,410
-- Draw pairs analyzed: 5,812,345
+- Draws analyzed: 3,411
+- Draw pairs analyzed: 5,815,755
 
 ## Exact repeated six-number combinations
 
@@ -10,7 +10,7 @@ None.
 ## Closest pair
 
 - Maximum shared main numbers: 5 of 6
-- Pairs attaining the maximum: 116
+- Pairs attaining the maximum: 117
 - Examples (up to 10):
   - 02/064 (2002-07-30) and 23/005 (2023-01-12)
   - 02/065 (2002-08-01) and 13/086 (2013-07-27)
@@ -27,12 +27,12 @@ None.
 
 | Shared main numbers | Number of draw pairs |
 | ---: | ---: |
-| 0 | 2,534,361 |
-| 1 | 2,399,990 |
-| 2 | 769,573 |
-| 3 | 102,613 |
-| 4 | 5,692 |
-| 5 | 116 |
+| 0 | 2,535,862 |
+| 1 | 2,401,430 |
+| 2 | 769,972 |
+| 3 | 102,678 |
+| 4 | 5,696 |
+| 5 | 117 |
 | 6 | 0 |
 
 ## Expected return per HK$10 unit bet
@@ -41,14 +41,14 @@ Tier 1–3 averages include only unit-bet-10 draws with both a nonzero dividend 
 
 | Tier | Probability | Dividend basis (HK$) | Sample draws | Expected contribution (HK$) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 in 13,983,816 | 26,871,620.27 | 753 | 1.921623 |
-| 2 | 1 in 2,330,636 | 1,238,446.37 | 1,896 | 0.531377 |
-| 3 | 1 in 55,491 | 76,902.86 | 2,199 | 1.385854 |
-| 4 | 1 in 22,197 | 9,600.00 | 2,199 | 0.432500 |
-| 5 | 1 in 1,083 | 640.00 | 2,199 | 0.591083 |
-| 6 | 1 in 812 | 320.00 | 2,199 | 0.394056 |
-| 7 | 1 in 61 | 40.00 | 2,199 | 0.656759 |
-| **Total** |  |  |  | **5.913251** |
+| 1 | 1 in 13,983,816 | 26,846,591.59 | 754 | 1.919833 |
+| 2 | 1 in 2,330,636 | 1,238,310.34 | 1,897 | 0.531319 |
+| 3 | 1 in 55,491 | 76,894.71 | 2,200 | 1.385707 |
+| 4 | 1 in 22,197 | 9,600.00 | 2,200 | 0.432500 |
+| 5 | 1 in 1,083 | 640.00 | 2,200 | 0.591083 |
+| 6 | 1 in 812 | 320.00 | 2,200 | 0.394056 |
+| 7 | 1 in 61 | 40.00 | 2,200 | 0.656759 |
+| **Total** |  |  |  | **5.911256** |
 
 ## Dividend unit check
 
@@ -60,9 +60,9 @@ Distinct tier 4–7 dividends and draw counts by unit bet:
 | 5 | 5 | 320 | 1,211 |
 | 5 | 6 | 160 | 1,211 |
 | 5 | 7 | 20 | 1,211 |
-| 10 | 4 | 9,600 | 2,199 |
-| 10 | 5 | 640 | 2,199 |
-| 10 | 6 | 320 | 2,199 |
-| 10 | 7 | 40 | 2,199 |
+| 10 | 4 | 9,600 | 2,200 |
+| 10 | 5 | 640 | 2,200 |
+| 10 | 6 | 320 | 2,200 |
+| 10 | 7 | 40 | 2,200 |
 
 Tier 7 has one fixed dividend per unit-bet era; the build stops with an error if that check fails.

@@ -184838,5 +184838,59 @@
     "winning_unit_raw": 687889
    }
   ]
+ },
+ {
+  "draw_no": "26/134",
+  "date": "2026-12-19",
+  "numbers": [
+   4,
+   18,
+   19,
+   38,
+   39,
+   42
+  ],
+  "special": 17,
+  "snowball": null,
+  "unit_bet": 10,
+  "total_investment": 39626510,
+  "jackpot": 1108055,
+  "prizes": [
+   {
+    "tier": 1,
+    "dividend": 8000000,
+    "winning_unit_raw": 5
+   },
+   {
+    "tier": 2,
+    "dividend": 980400,
+    "winning_unit_raw": 15
+   },
+   {
+    "tier": 3,
+    "dividend": 58970,
+    "winning_unit_raw": 665
+   },
+   {
+    "tier": 4,
+    "dividend": 9600,
+    "winning_unit_raw": 2015
+   },
+   {
+    "tier": 5,
+    "dividend": 640,
+    "winning_unit_raw": 33997
+   },
+   {
+    "tier": 6,
+    "dividend": 320,
+    "winning_unit_raw": 43805
+   },
+   {
+    "tier": 7,
+    "dividend": 40,
+    "winning_unit_raw": 601573
+   }
+  ]
  }
 ]
